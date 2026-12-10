@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kannada &amp; Hindi Letters</title>
+<meta name="description" content="Learn Kannada letters with their Hindi matches. Tap a row to hear it.">
+<meta name="theme-color" content="#FFF6D6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ಅ आ Letters">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23FF7A59'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='%232B2350' font-family='sans-serif' font-weight='bold'%3E%E0%B2%85%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&amp;family=Baloo+Tamma+2:wght@500;700;800&amp;display=swap">
+<style>
+  :root { --bg:#FFF6D6; --ink:#2B2350; --coral:#FF7A59; --sky:#5EC4FF; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Baloo 2', 'Baloo Tamma 2', system-ui, sans-serif; }
+  button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+  main { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px;
+    padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right));
+    display: flex; flex-direction: column; gap: 18px; }
+  header { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding-top: 8px; }
+  .bubbles { display: flex; align-items: center; gap: 10px; }
+  .bubble { width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 56px; font-weight: 800; line-height: 1; box-shadow: 0 6px 0 var(--ink); }
+  h1 { margin: 8px 0 0; font-size: 34px; line-height: 1.1; font-weight: 800; }
+  .sub { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 500; }
+  .tabs { display: flex; gap: 10px; }
+  .pill { flex: 1; min-height: 56px; border: 3px solid var(--ink); border-radius: 999px; background: #fff;
+    font-weight: 800; font-size: 18px; line-height: 1.1; cursor: pointer; padding: 6px 10px; }
+  .pill small { font-size: 15px; font-weight: 700; display: block; }
+  .pill[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: 0 4px 0 var(--coral); }
+  .voice { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .voice span { font-size: 17px; font-weight: 700; }
+  .mini { min-height: 44px; padding: 4px 16px; border: 2px solid var(--ink); border-radius: 999px; background: #fff;
+    font-weight: 700; font-size: 17px; cursor: pointer; }
+  .mini[aria-pressed="true"] { background: var(--coral); border-color: var(--coral); }
+  .hint { margin: 0; padding: 10px 14px; border-radius: 16px; background: #fff; font-size: 15px; line-height: 1.35; text-align: center; }
+  .cols, .row { display: grid; grid-template-columns: minmax(0,1fr) 52px minmax(0,1fr) 48px; gap: 8px; align-items: center; text-align: center; }
+  .cols { padding: 0 15px; font-size: 18px; font-weight: 800; }
+  .list { display: flex; flex-direction: column; gap: 14px; }
+  .row { width: 100%; padding: 12px; border: 3px solid transparent; border-radius: 28px; cursor: pointer;
+    box-shadow: 0 5px 0 rgba(43,35,80,.14); transition: transform .15s; }
+  .row:active { transform: scale(.97); }
+  .row.playing { border-color: var(--ink); animation: pop .5s ease; }
+  .tile { display: flex; align-items: center; justify-content: center; height: 76px; border-radius: 20px; background: #fff;
+    font-size: 50px; font-weight: 800; line-height: 1; }
+  .mid { display: flex; flex-direction: column; align-items: center; }
+  .mid b { font-size: 17px; font-weight: 700; line-height: 1.1; }
+  .spk { width: 48px; height: 48px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+  .row.playing .spk { background: var(--ink); color: #fff; }
+  .count { margin: 6px 0 0; text-align: center; font-size: 16px; font-weight: 600; }
+  @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.05)} 100%{transform:scale(1)} }
+  @media (prefers-reduced-motion: reduce) { .row, .row.playing { animation: none; transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="bubbles">
+      <div class="bubble" style="background: var(--coral); transform: rotate(-6deg)">ಅ</div>
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2B2350" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10l-3-3M17 16H7l3 3"/></svg>
+      <div class="bubble" style="background: var(--sky); transform: rotate(6deg)" lang="hi">अ</div>
+    </div>
+    <h1 lang="en">Kannada &amp; Hindi Letters</h1>
+    <p class="sub" lang="en">Tap a row to hear the letter!</p>
+  </header>
+
+  <nav class="tabs" aria-label="Letter groups">
+    <button class="pill" id="tab-vowels" aria-pressed="true">Vowels<small>ಸ್ವರಗಳು · स्वर</small></button>
+    <button class="pill" id="tab-consonants" aria-pressed="false">Consonants<small>ವ್ಯಂಜನ · व्यंजन</small></button>
+  </nav>
+
+  <div class="voice">
+    <span lang="en">Speak in:</span>
+    <button class="mini" id="voice-kn" aria-pressed="true">ಕನ್ನಡ</button>
+    <button class="mini" id="voice-hi" aria-pressed="false" lang="hi">हिंदी</button>
+  </div>
+
+  <p class="hint" id="hint" lang="en" hidden>This device has no Kannada voice, so letters are spoken in Hindi. Add a Kannada voice in your phone's text-to-speech settings.</p>
+
+  <div class="cols" aria-hidden="true"><span>ಕನ್ನಡ</span><span></span><span lang="hi">हिंदी</span><span></span></div>
+
+  <div class="list" id="list"></div>
+
+  <p class="count" id="count" lang="en"></p>
+</main>
+
+<script>
+(function () {
+  var LETTERS = {
+    vowels: [
+      ['ಅ','अ','a'],['ಆ','आ','aa'],['ಇ','इ','i'],['ಈ','ई','ee'],['ಉ','उ','u'],
+      ['ಊ','ऊ','oo'],['ಋ','ऋ','ru'],['ಎ','ए','e'],['ಏ','ए','ē'],['ಐ','ऐ','ai'],
+      ['ಒ','ओ','o'],['ಓ','ओ','ō'],['ಔ','औ','au'],['ಅಂ','अं','am'],['ಅಃ','अः','aha']
+    ],
+    consonants: [
+      ['ಕ','क','ka'],['ಖ','ख','kha'],['ಗ','ग','ga'],['ಘ','घ','gha'],['ಙ','ङ','nga'],
+      ['ಚ','च','cha'],['ಛ','छ','chha'],['ಜ','ज','ja'],['ಝ','झ','jha'],['ಞ','ञ','nya'],
+      ['ಟ','ट','ṭa'],['ಠ','ठ','ṭha'],['ಡ','ड','ḍa'],['ಢ','ढ','ḍha'],['ಣ','ण','ṇa'],
+      ['ತ','त','ta'],['ಥ','थ','tha'],['ದ','द','da'],['ಧ','ध','dha'],['ನ','न','na'],
+      ['ಪ','प','pa'],['ಫ','फ','pha'],['ಬ','ब','ba'],['ಭ','भ','bha'],['ಮ','म','ma'],
+      ['ಯ','य','ya'],['ರ','र','ra'],['ಲ','ल','la'],['ವ','व','va'],['ಶ','श','sha'],
+      ['ಷ','ष','ṣha'],['ಸ','स','sa'],['ಹ','ह','ha'],['ಳ','ळ','ḷa']
+    ]
+  };
+  var COLORS = ['#FFD9D2', '#CDEBFF', '#D6F5DF', '#E7DEFF', '#FFE7B8'];
+  var SPEAKER = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  var EQUALS = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B2350" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>';
+
+  var state = { tab: 'vowels', voice: 'kn', hasKn: null };
+  var synth = window.speechSynthesis;
+  var list = document.getElementById('list');
+  var timer = null;
+
+  function voices() { return synth ? synth.getVoices() : []; }
+  function findVoice(prefix) {
+    return voices().filter(function (v) { return (v.lang || '').toLowerCase().indexOf(prefix) === 0; })[0];
+  }
+
+  function clearPlaying() {
+    var p = list.querySelector('.row.playing');
+    if (p) p.classList.remove('playing');
+  }
+
+  function speak(letter, row) {
+    if (!synth) return;
+    synth.cancel();
+    var kn = findVoice('kn'), hi = findVoice('hi');
+    var useKn = state.voice === 'kn' && (kn || !hi);
+    var u = new SpeechSynthesisUtterance(useKn ? letter[0] : letter[1]);
+    u.lang = useKn ? 'kn-IN' : 'hi-IN';
+    var v = useKn ? kn : hi;
+    if (v) u.voice = v;
+    u.rate = 0.7;
+    u.pitch = 1.15;
+    clearPlaying();
+    void row.offsetWidth; // restart the pop animation
+    row.classList.add('playing');
+    u.onend = clearPlaying;
+    synth.speak(u);
+    clearTimeout(timer);
+    timer = setTimeout(clearPlaying, 2500);
+  }
+
+  function render() {
+    var items = LETTERS[state.tab];
+    list.innerHTML = '';
+    items.forEach(function (l, i) {
+      var b = document.createElement('button');
+      b.className = 'row';
+      b.style.background = COLORS[i % COLORS.length];
+      b.setAttribute('aria-label', 'Kannada ' + l[0] + ', Hindi ' + l[1] + ', says ' + l[2]);
+      b.innerHTML =
+        '<span class="tile">' + l[0] + '</span>' +
+        '<span class="mid">' + EQUALS + '<b lang="en">' + l[2] + '</b></span>' +
+        '<span class="tile" lang="hi">' + l[1] + '</span>' +
+        '<span class="spk">' + SPEAKER + '</span>';
+      b.addEventListener('click', function () { speak(l, b); });
+      list.appendChild(b);
+    });
+    document.getElementById('count').textContent =
+      items.length + (state.tab === 'vowels' ? ' vowels' : ' consonants') + ' · Great job!';
+    document.getElementById('tab-vowels').setAttribute('aria-pressed', state.tab === 'vowels');
+    document.getElementById('tab-consonants').setAttribute('aria-pressed', state.tab === 'consonants');
+    document.getElementById('voice-kn').setAttribute('aria-pressed', state.voice === 'kn');
+    document.getElementById('voice-hi').setAttribute('aria-pressed', state.voice === 'hi');
+    document.getElementById('hint').hidden = !(state.voice === 'kn' && state.hasKn === false);
+  }
+
+  function setState(patch) { for (var k in patch) state[k] = patch[k]; render(); }
+
+  document.getElementById('tab-vowels').onclick = function () { if (synth) synth.cancel(); setState({ tab: 'vowels' }); };
+  document.getElementById('tab-consonants').onclick = function () { if (synth) synth.cancel(); setState({ tab: 'consonants' }); };
+  document.getElementById('voice-kn').onclick = function () { setState({ voice: 'kn' }); };
+  document.getElementById('voice-hi').onclick = function () { setState({ voice: 'hi' }); };
+
+  function checkVoices() {
+    if (!synth) { setState({ hasKn: false }); return; }
+    if (voices().length) setState({ hasKn: !!findVoice('kn') });
+  }
+  if (synth) synth.onvoiceschanged = checkVoices;
+  render();
+  checkVoices();
+})();
+</script>
+</body>
+</html>
