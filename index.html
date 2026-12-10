@@ -28,10 +28,10 @@
     font-size: 56px; font-weight: 800; line-height: 1; box-shadow: 0 6px 0 var(--ink); }
   h1 { margin: 8px 0 0; font-size: 34px; line-height: 1.1; font-weight: 800; }
   .sub { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 500; }
-  .tabs { display: flex; gap: 10px; }
-  .pill { flex: 1; min-height: 56px; border: 3px solid var(--ink); border-radius: 999px; background: #fff;
-    font-weight: 800; font-size: 18px; line-height: 1.1; cursor: pointer; padding: 6px 10px; }
-  .pill small { font-size: 15px; font-weight: 700; display: block; }
+  .tabs { display: flex; gap: 8px; }
+  .pill { flex: 1 1 0; min-width: 0; min-height: 60px; border: 3px solid var(--ink); border-radius: 24px; background: #fff;
+    font-weight: 800; font-size: 17px; line-height: 1.1; cursor: pointer; padding: 6px 4px; }
+  .pill small { font-size: 13px; font-weight: 700; display: block; }
   .pill[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: 0 4px 0 var(--coral); }
   .voice { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
   .voice span { font-size: 17px; font-weight: 700; }
@@ -72,6 +72,7 @@
   <nav class="tabs" aria-label="Letter groups">
     <button class="pill" id="tab-vowels" aria-pressed="true">Vowels<small>ಸ್ವರಗಳು · स्वर</small></button>
     <button class="pill" id="tab-consonants" aria-pressed="false">Consonants<small>ವ್ಯಂಜನ · व्यंजन</small></button>
+    <button class="pill" id="tab-numbers" aria-pressed="false">Numbers<small>ಸಂಖ್ಯೆ · संख्या</small></button>
   </nav>
 
   <div class="voice">
@@ -105,8 +106,16 @@
       ['ಪ','प','pa'],['ಫ','फ','pha'],['ಬ','ब','ba'],['ಭ','भ','bha'],['ಮ','म','ma'],
       ['ಯ','य','ya'],['ರ','र','ra'],['ಲ','ल','la'],['ವ','व','va'],['ಶ','श','sha'],
       ['ಷ','ष','ṣha'],['ಸ','स','sa'],['ಹ','ह','ha'],['ಳ','ळ','ḷa']
+    ],
+    // [Kannada numeral, Hindi numeral, digit, Kannada word, Hindi word] — the words are what gets spoken
+    numbers: [
+      ['೦','०','0','ಸೊನ್ನೆ','शून्य'],['೧','१','1','ಒಂದು','एक'],['೨','२','2','ಎರಡು','दो'],
+      ['೩','३','3','ಮೂರು','तीन'],['೪','४','4','ನಾಲ್ಕು','चार'],['೫','५','5','ಐದು','पाँच'],
+      ['೬','६','6','ಆರು','छह'],['೭','७','7','ಏಳು','सात'],['೮','८','8','ಎಂಟು','आठ'],
+      ['೯','९','9','ಒಂಬತ್ತು','नौ'],['೧೦','१०','10','ಹತ್ತು','दस']
     ]
   };
+  var NOUN = { vowels: ' vowels', consonants: ' consonants', numbers: ' numbers' };
   var COLORS = ['#FFD9D2', '#CDEBFF', '#D6F5DF', '#E7DEFF', '#FFE7B8'];
   var SPEAKER = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
   var EQUALS = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B2350" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>';
@@ -131,7 +140,7 @@
     synth.cancel();
     var kn = findVoice('kn'), hi = findVoice('hi');
     var useKn = state.voice === 'kn' && (kn || !hi);
-    var u = new SpeechSynthesisUtterance(useKn ? letter[0] : letter[1]);
+    var u = new SpeechSynthesisUtterance(useKn ? (letter[3] || letter[0]) : (letter[4] || letter[1]));
     u.lang = useKn ? 'kn-IN' : 'hi-IN';
     var v = useKn ? kn : hi;
     if (v) u.voice = v;
@@ -162,10 +171,10 @@
       b.addEventListener('click', function () { speak(l, b); });
       list.appendChild(b);
     });
-    document.getElementById('count').textContent =
-      items.length + (state.tab === 'vowels' ? ' vowels' : ' consonants') + ' · Great job!';
-    document.getElementById('tab-vowels').setAttribute('aria-pressed', state.tab === 'vowels');
-    document.getElementById('tab-consonants').setAttribute('aria-pressed', state.tab === 'consonants');
+    document.getElementById('count').textContent = items.length + NOUN[state.tab] + ' · Great job!';
+    ['vowels', 'consonants', 'numbers'].forEach(function (t) {
+      document.getElementById('tab-' + t).setAttribute('aria-pressed', state.tab === t);
+    });
     document.getElementById('voice-kn').setAttribute('aria-pressed', state.voice === 'kn');
     document.getElementById('voice-hi').setAttribute('aria-pressed', state.voice === 'hi');
     document.getElementById('hint').hidden = !(state.voice === 'kn' && state.hasKn === false);
@@ -173,8 +182,9 @@
 
   function setState(patch) { for (var k in patch) state[k] = patch[k]; render(); }
 
-  document.getElementById('tab-vowels').onclick = function () { if (synth) synth.cancel(); setState({ tab: 'vowels' }); };
-  document.getElementById('tab-consonants').onclick = function () { if (synth) synth.cancel(); setState({ tab: 'consonants' }); };
+  ['vowels', 'consonants', 'numbers'].forEach(function (t) {
+    document.getElementById('tab-' + t).onclick = function () { if (synth) synth.cancel(); setState({ tab: t }); };
+  });
   document.getElementById('voice-kn').onclick = function () { setState({ voice: 'kn' }); };
   document.getElementById('voice-hi').onclick = function () { setState({ voice: 'hi' }); };
 
