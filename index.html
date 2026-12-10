@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kannada &amp; Hindi Letters</title>
-<meta name="description" content="Learn Kannada letters with their Hindi matches. Tap a row to hear it.">
+<meta name="description" content="Learn Kannada letters with their Hindi matches. Tap a letter to hear it, then see picture words.">
 <meta name="theme-color" content="#FFF6D6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,14 +14,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&amp;family=Baloo+Tamma+2:wght@500;700;800&amp;display=swap">
 <style>
-  :root { --bg:#FFF6D6; --ink:#2B2350; --coral:#FF7A59; --sky:#5EC4FF; }
+  :root { --bg:#FFF6D6; --ink:#2B2350; --coral:#FF7A59; --sky:#5EC4FF; --hl:#C2410C;
+    --emoji: 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
     font-family: 'Baloo 2', 'Baloo Tamma 2', system-ui, sans-serif; }
   button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+  a { color: inherit; -webkit-tap-highlight-color: transparent; }
   main { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px;
     padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right));
     display: flex; flex-direction: column; gap: 18px; }
+  main[hidden] { display: none; }
+
+  /* ---------- List screen ---------- */
   header { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding-top: 8px; }
   .bubbles { display: flex; align-items: center; gap: 10px; }
   .bubble { width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
@@ -42,23 +47,75 @@
   .cols, .row { display: grid; grid-template-columns: minmax(0,1fr) 52px minmax(0,1fr) 48px; gap: 8px; align-items: center; text-align: center; }
   .cols { padding: 0 15px; font-size: 18px; font-weight: 800; }
   .list { display: flex; flex-direction: column; gap: 14px; }
-  .row { width: 100%; padding: 12px; border: 3px solid transparent; border-radius: 28px; cursor: pointer;
-    box-shadow: 0 5px 0 rgba(43,35,80,.14); transition: transform .15s; }
+  .card { border: 3px solid transparent; border-radius: 28px; box-shadow: 0 5px 0 rgba(43,35,80,.14); overflow: hidden; }
+  .card.playing { border-color: var(--ink); animation: pop .5s ease; }
+  .row { width: 100%; padding: 12px; border: 0; background: none; cursor: pointer; transition: transform .15s; }
   .row:active { transform: scale(.97); }
-  .row.playing { border-color: var(--ink); animation: pop .5s ease; }
   .tile { display: flex; align-items: center; justify-content: center; height: 76px; border-radius: 20px; background: #fff;
     font-size: 50px; font-weight: 800; line-height: 1; }
   .mid { display: flex; flex-direction: column; align-items: center; }
   .mid b { font-size: 17px; font-weight: 700; line-height: 1.1; }
-  .spk { width: 48px; height: 48px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
-  .row.playing .spk { background: var(--ink); color: #fff; }
+  .spk { width: 48px; height: 48px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+  .card.playing .spk, .wcard.playing .spk { background: var(--ink); color: #fff; }
+  .strip { display: flex; align-items: center; gap: 8px; margin: 0 12px 12px; padding: 8px 10px; border-radius: 20px;
+    background: #fff; text-decoration: none; animation: grow .2s ease-out; }
+  .strip.wait { pointer-events: none; opacity: .55; }
+  .strip:active { transform: scale(.97); }
+  .thumb { width: 56px; height: 56px; border-radius: 14px; background: var(--bg); display: flex; align-items: center;
+    justify-content: center; font-family: var(--emoji); font-size: 34px; line-height: 1; flex: none; }
+  .strip .lbl { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
+  .strip .lbl b { font-size: 17px; font-weight: 800; }
+  .strip .lbl span { font-size: 14px; font-weight: 700; }
+  .go { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; display: flex;
+    align-items: center; justify-content: center; flex: none; }
   .count { margin: 6px 0 0; text-align: center; font-size: 16px; font-weight: 600; }
-  @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.05)} 100%{transform:scale(1)} }
-  @media (prefers-reduced-motion: reduce) { .row, .row.playing { animation: none; transition: none; } }
+
+  /* ---------- Words screen ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 10px; border-radius: 999px;
+    background: #fff; border: 2px solid var(--ink); font-size: 17px; font-weight: 700; cursor: pointer; }
+  .pos { font-size: 16px; font-weight: 700; }
+  .hero { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 4px; }
+  .hero .pair { display: flex; align-items: flex-end; gap: 14px; }
+  .big { width: 132px; height: 132px; border-radius: 50%; background: var(--coral); display: flex; align-items: center;
+    justify-content: center; font-size: 84px; font-weight: 800; line-height: 1; box-shadow: 0 7px 0 var(--ink); }
+  .small { width: 64px; height: 64px; border-radius: 50%; background: var(--sky); display: flex; align-items: center;
+    justify-content: center; font-size: 38px; font-weight: 800; line-height: 1; box-shadow: 0 4px 0 var(--ink); margin-bottom: 6px; }
+  .say { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px;
+    background: var(--ink); color: #fff; font-size: 19px; font-weight: 800; cursor: pointer; margin-top: 6px; }
+  .say.playing { animation: pop .5s ease; }
+  h2 { margin: 4px 0 0; font-size: 22px; line-height: 1.2; font-weight: 800; text-align: center; }
+  .hl { color: var(--hl); }
+  .words { display: flex; flex-direction: column; gap: 14px; }
+  .wcard { width: 100%; display: grid; grid-template-columns: 104px minmax(0,1fr) 48px; align-items: center; gap: 14px;
+    padding: 10px 12px 10px 10px; border: 3px solid transparent; border-radius: 28px; cursor: pointer; text-align: left;
+    box-shadow: 0 5px 0 rgba(43,35,80,.14); transition: transform .15s; }
+  .wcard:active { transform: scale(.97); }
+  .wcard.playing { border-color: var(--ink); animation: pop .5s ease; }
+  .pic { width: 104px; height: 104px; border-radius: 22px; background: #fff; display: flex; align-items: center;
+    justify-content: center; font-family: var(--emoji); font-size: 64px; line-height: 1; }
+  .wtext { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .wtext b { font-size: 38px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+  .wtext > span { font-size: 16px; font-weight: 600; }
+  .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
+  .step { min-height: 64px; border: 3px solid var(--ink); border-radius: 24px; background: #fff; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 700; }
+  .step.next { background: var(--ink); color: #fff; }
+  .step b { font-size: 30px; font-weight: 800; line-height: 1; }
+  .step[hidden] { visibility: hidden; display: flex; }
+
+  @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.04)} 100%{transform:scale(1)} }
+  @keyframes grow { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .card.playing, .wcard.playing, .say.playing, .strip { animation: none; }
+    .row, .wcard { transition: none; }
+  }
 </style>
 </head>
 <body>
-<main>
+
+<!-- ================= List screen ================= -->
+<main id="list-view">
   <header>
     <div class="bubbles">
       <div class="bubble" style="background: var(--coral); transform: rotate(-6deg)">ಅ</div>
@@ -66,7 +123,7 @@
       <div class="bubble" style="background: var(--sky); transform: rotate(6deg)" lang="hi">अ</div>
     </div>
     <h1 lang="en">Kannada &amp; Hindi Letters</h1>
-    <p class="sub" lang="en">Tap a row to hear the letter!</p>
+    <p class="sub" lang="en">Tap a letter to hear it!</p>
   </header>
 
   <nav class="tabs" aria-label="Letter groups">
@@ -81,7 +138,7 @@
     <button class="mini" id="voice-hi" aria-pressed="false" lang="hi">हिंदी</button>
   </div>
 
-  <p class="hint" id="hint" lang="en" hidden>This device has no Kannada voice, so letters are spoken in Hindi. Add a Kannada voice in your phone's text-to-speech settings.</p>
+  <p class="hint" id="hint" lang="en" hidden>Sound files couldn't load, so the phone's own voice is being used.</p>
 
   <div class="cols" aria-hidden="true"><span>ಕನ್ನಡ</span><span></span><span lang="hi">हिंदी</span><span></span></div>
 
@@ -90,8 +147,47 @@
   <p class="count" id="count" lang="en"></p>
 </main>
 
+<!-- ================= Words screen ================= -->
+<main id="detail-view" hidden>
+  <nav class="topbar" aria-label="Words page">
+    <button class="back" id="back">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span lang="en">All letters</span>
+    </button>
+    <span class="pos" id="pos" lang="en"></span>
+  </nav>
+
+  <section class="hero" id="hero">
+    <div class="pair">
+      <div class="big" id="d-kn"></div>
+      <div class="small" id="d-hi" lang="hi"></div>
+    </div>
+    <button class="say" id="say">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <span lang="en" id="say-text"></span>
+    </button>
+  </section>
+
+  <h2><span lang="en" id="d-head-lead">Words that start with</span> <span class="hl" id="d-head"></span></h2>
+
+  <div class="words" id="words"></div>
+
+  <div class="steps">
+    <button class="step" id="prev">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span lang="en">Back</span><b id="prev-l"></b>
+    </button>
+    <button class="step next" id="next">
+      <b id="next-l"></b><span lang="en">Next</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</main>
+
+<script src="data.js"></script>
 <script>
 (function () {
+  // [Kannada, Hindi, sound hint, (numbers only) digit, Kannada word, Hindi word]
   var LETTERS = {
     vowels: [
       ['ಅ','अ','a'],['ಆ','आ','aa'],['ಇ','इ','i'],['ಈ','ई','ee'],['ಉ','उ','u'],
@@ -107,7 +203,6 @@
       ['ಯ','य','ya'],['ರ','र','ra'],['ಲ','ल','la'],['ವ','व','va'],['ಶ','श','sha'],
       ['ಷ','ष','ṣha'],['ಸ','स','sa'],['ಹ','ह','ha'],['ಳ','ळ','ḷa']
     ],
-    // [Kannada numeral, Hindi numeral, digit, Kannada word, Hindi word] — the words are what gets spoken
     numbers: [
       ['೦','०','0','ಸೊನ್ನೆ','शून्य'],['೧','१','1','ಒಂದು','एक'],['೨','२','2','ಎರಡು','दो'],
       ['೩','३','3','ಮೂರು','तीन'],['೪','४','4','ನಾಲ್ಕು','चार'],['೫','५','5','ಐದು','पाँच'],
@@ -115,107 +210,258 @@
       ['೯','९','9','ಒಂಬತ್ತು','नौ'],['೧೦','१०','10','ಹತ್ತು','दस']
     ]
   };
+  var WORDS = window.WORDS || {};
   var NOUN = { vowels: ' vowels', consonants: ' consonants', numbers: ' numbers' };
+  var SINGULAR = { vowels: 'Vowel', consonants: 'Consonant', numbers: 'Number' };
   var COLORS = ['#FFD9D2', '#CDEBFF', '#D6F5DF', '#E7DEFF', '#FFE7B8'];
   var SPEAKER = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
   var EQUALS = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B2350" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>';
+  var ARROW = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
-  var state = { tab: 'vowels', voice: 'kn', hasKn: null };
+  var state = { tab: 'vowels', voice: 'kn', open: -1, detail: null };
+  var listEl = document.getElementById('list');
+  var listView = document.getElementById('list-view');
+  var detailView = document.getElementById('detail-view');
   var synth = window.speechSynthesis;
-  var list = document.getElementById('list');
-  var timer = null;
-
-  function voices() { return synth ? synth.getVoices() : []; }
-  function findVoice(prefix) {
-    return voices().filter(function (v) { return (v.lang || '').toLowerCase().indexOf(prefix) === 0; })[0];
-  }
-
-  function clearPlaying() {
-    var p = list.querySelector('.row.playing');
-    if (p) p.classList.remove('playing');
-  }
-
-  // Recorded clips (Sarvam, voice "Ishita") play first, so every phone sounds the same.
-  // The phone's built-in voice is only a fallback if a clip can't be loaded (e.g. offline).
   var player = new Audio();
   player.preload = 'auto';
+  var playingEl = null, playTimer = null, armTimer = null, listScroll = 0;
 
-  function play(index, letter, row) {
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function wordsFor(tab, i) { var g = WORDS[tab]; var l = LETTERS[tab][i]; return (g && l && g[l[0]]) || null; }
+
+  // ---------- Sound ----------
+  function stopPlaying() { if (playingEl) playingEl.classList.remove('playing'); playingEl = null; }
+  function markPlaying(el) {
+    stopPlaying();
+    if (!el) return;
+    void el.offsetWidth; // restart the pop animation
+    el.classList.add('playing');
+    playingEl = el;
+    clearTimeout(playTimer);
+    playTimer = setTimeout(stopPlaying, 2500);
+  }
+  function phoneVoice(text, lang) {
+    if (!synth) return;
+    document.getElementById('hint').hidden = false;
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    var v = synth.getVoices().filter(function (x) { return (x.lang || '').toLowerCase().indexOf(lang.slice(0, 2)) === 0; })[0];
+    if (v) u.voice = v;
+    u.rate = 0.8;
+    u.onend = stopPlaying;
+    synth.speak(u);
+  }
+  // Plays a recorded clip; falls back to the phone's voice if it can't load (e.g. offline).
+  function playClip(src, el, fallbackText, lang) {
     if (synth) synth.cancel();
     player.pause();
-    clearPlaying();
-    void row.offsetWidth; // restart the pop animation
-    row.classList.add('playing');
-    var num = String(index + 1).padStart(2, '0');
-    player.src = 'audio/' + state.voice + '/' + state.tab + '-' + num + '.m4a';
-    player.onended = clearPlaying;
-    player.onerror = function () { speak(letter, row); };
-    clearTimeout(timer);
-    timer = setTimeout(clearPlaying, 2500);
+    markPlaying(el);
+    player.src = src;
+    player.onended = stopPlaying;
+    player.onerror = function () { phoneVoice(fallbackText, lang); };
     var p = player.play();
-    if (p && p.catch) p.catch(function (e) { if (e && e.name !== 'AbortError') speak(letter, row); });
+    if (p && p.catch) p.catch(function (e) { if (e && e.name !== 'AbortError') phoneVoice(fallbackText, lang); });
+  }
+  function playLetter(tab, i, el) {
+    var l = LETTERS[tab][i];
+    var kn = state.voice === 'kn';
+    var text = kn ? (l[3] || l[0]) : (l[4] || l[1]);
+    playClip('audio/' + state.voice + '/' + tab + '-' + pad(i + 1) + '.m4a', el, text, kn ? 'kn-IN' : 'hi-IN');
   }
 
-  function speak(letter, row) {
-    if (!synth) return;
-    synth.cancel();
-    var kn = findVoice('kn'), hi = findVoice('hi');
-    var useKn = state.voice === 'kn' && (kn || !hi);
-    var u = new SpeechSynthesisUtterance(useKn ? (letter[3] || letter[0]) : (letter[4] || letter[1]));
-    u.lang = useKn ? 'kn-IN' : 'hi-IN';
-    var v = useKn ? kn : hi;
-    if (v) u.voice = v;
-    u.rate = 0.7;
-    u.pitch = 1.15;
-    clearPlaying();
-    void row.offsetWidth; // restart the pop animation
-    row.classList.add('playing');
-    u.onend = clearPlaying;
-    synth.speak(u);
-    clearTimeout(timer);
-    timer = setTimeout(clearPlaying, 2500);
+  // ---------- List screen ----------
+  function stripHTML(tab, i) {
+    var l = LETTERS[tab][i], ws = wordsFor(tab, i);
+    var thumbs = ws.map(function (w) { return '<span class="thumb" aria-hidden="true">' + w[5] + '</span>'; }).join('');
+    var names = ws.map(function (w) { return w[3]; }).join(', ');
+    return '<a class="strip wait" href="#/' + tab + '/' + (i + 1) + '" aria-label="See words that start with ' + esc(l[0]) + ': ' + esc(names) + '">' +
+      thumbs + '<span class="lbl"><b lang="en">Words</b><span>ಪದಗಳು</span></span><span class="go">' + ARROW + '</span></a>';
   }
 
-  function render() {
-    var items = LETTERS[state.tab];
-    list.innerHTML = '';
+  function cardAt(i) { return listEl.children[i]; }
+
+  // Opens one card's picture strip (closing any other) without moving the tapped card on screen.
+  // `keep` = the card the child tapped; it stays put while others open/close.
+  function setOpen(i, keep) {
+    if (state.open === i) return;
+    var anchor = cardAt(keep);
+    var before = anchor ? anchor.getBoundingClientRect().top : 0;
+    var old = state.open >= 0 && cardAt(state.open);
+    if (old) {
+      var s = old.querySelector('.strip');
+      if (s) s.remove();
+      var b = old.querySelector('.row');
+      if (b.hasAttribute('aria-expanded')) b.setAttribute('aria-expanded', 'false');
+    }
+    state.open = i;
+    if (i >= 0) {
+      var card = cardAt(i);
+      card.insertAdjacentHTML('beforeend', stripHTML(state.tab, i));
+      card.querySelector('.row').setAttribute('aria-expanded', 'true');
+      var strip = card.querySelector('.strip');
+      clearTimeout(armTimer);
+      // Not tappable for 0.4s, so a quick double tap doesn't open the page by accident.
+      armTimer = setTimeout(function () { strip.classList.remove('wait'); }, 400);
+    }
+    if (anchor) {
+      var shift = anchor.getBoundingClientRect().top - before;
+      if (shift) window.scrollBy(0, shift);
+    }
+  }
+
+  function renderList() {
+    var tab = state.tab, items = LETTERS[tab];
+    state.open = -1;
+    listEl.innerHTML = '';
     items.forEach(function (l, i) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.style.background = COLORS[i % COLORS.length];
       var b = document.createElement('button');
       b.className = 'row';
-      b.style.background = COLORS[i % COLORS.length];
       b.setAttribute('aria-label', 'Kannada ' + l[0] + ', Hindi ' + l[1] + ', says ' + l[2]);
+      if (wordsFor(tab, i)) b.setAttribute('aria-expanded', 'false');
       b.innerHTML =
         '<span class="tile">' + l[0] + '</span>' +
         '<span class="mid">' + EQUALS + '<b lang="en">' + l[2] + '</b></span>' +
         '<span class="tile" lang="hi">' + l[1] + '</span>' +
         '<span class="spk">' + SPEAKER + '</span>';
-      b.addEventListener('click', function () { play(i, l, b); });
-      list.appendChild(b);
+      b.addEventListener('click', function () {
+        playLetter(tab, i, card);
+        // Tapping an open card again just replays; it stays open.
+        setOpen(wordsFor(tab, i) ? i : -1, i);
+      });
+      card.appendChild(b);
+      listEl.appendChild(card);
     });
-    document.getElementById('count').textContent = items.length + NOUN[state.tab] + ' · Great job!';
+    document.getElementById('count').textContent = items.length + NOUN[tab] + ' · Great job!';
     ['vowels', 'consonants', 'numbers'].forEach(function (t) {
-      document.getElementById('tab-' + t).setAttribute('aria-pressed', state.tab === t);
+      document.getElementById('tab-' + t).setAttribute('aria-pressed', tab === t);
     });
+  }
+
+  function renderVoice() {
     document.getElementById('voice-kn').setAttribute('aria-pressed', state.voice === 'kn');
     document.getElementById('voice-hi').setAttribute('aria-pressed', state.voice === 'hi');
-    document.getElementById('hint').hidden = true; // clips are used now; hint kept only for the offline fallback
   }
 
-  function setState(patch) { for (var k in patch) state[k] = patch[k]; render(); }
+  // ---------- Words screen ----------
+  function neighbour(tab, i, dir) {
+    for (var j = i + dir; j >= 0 && j < LETTERS[tab].length; j += dir) if (wordsFor(tab, j)) return j;
+    return -1;
+  }
+
+  // Keep each word on one line: shrink long words (e.g. ತೆಂಗಿನಕಾಯಿ) just enough to fit.
+  function fitWords() {
+    document.querySelectorAll('#words .wtext b').forEach(function (b) {
+      var size = 38;
+      b.style.fontSize = '';
+      while (b.scrollWidth > b.clientWidth + 1 && size > 20) { size -= 2; b.style.fontSize = size + 'px'; }
+    });
+  }
+  window.addEventListener('resize', function () { if (state.detail) fitWords(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (state.detail) fitWords(); });
+
+  function renderDetail(tab, i) {
+    var l = LETTERS[tab][i], ws = wordsFor(tab, i);
+    document.getElementById('pos').textContent = SINGULAR[tab] + ' ' + (i + 1) + ' of ' + LETTERS[tab].length;
+    document.getElementById('d-kn').textContent = l[0];
+    document.getElementById('d-hi').textContent = l[1];
+    document.getElementById('d-head').textContent = l[0];
+    // "Words with ಣ" when the letter sits inside the words, "Words that start with ಕ" otherwise.
+    var inside = ws.some(function (w) { return w[0]; });
+    document.getElementById('d-head-lead').textContent = inside ? 'Words with' : 'Words that start with';
+    document.getElementById('say-text').textContent = 'Say “' + l[2] + '”';
+    var wrap = document.getElementById('words');
+    wrap.innerHTML = '';
+    ws.forEach(function (w, k) {
+      var b = document.createElement('button');
+      b.className = 'wcard';
+      b.style.background = COLORS[(k * 2) % COLORS.length];
+      var word = w[0] + w[1] + w[2];
+      b.setAttribute('aria-label', word + ', ' + w[3]);
+      b.innerHTML =
+        '<span class="pic" aria-hidden="true">' + w[5] + '</span>' +
+        '<span class="wtext"><b>' + w[0] + '<span class="hl">' + w[1] + '</span>' + w[2] + '</b>' +
+        '<span lang="en">' + esc(w[3]) + ' · ' + esc(w[4]) + '</span></span>' +
+        '<span class="spk">' + SPEAKER + '</span>';
+      b.addEventListener('click', function () {
+        playClip('audio/kn/words/' + tab + '-' + pad(i + 1) + '-' + (k + 1) + '.m4a', b, word, 'kn-IN');
+      });
+      wrap.appendChild(b);
+    });
+    var p = neighbour(tab, i, -1), n = neighbour(tab, i, 1);
+    var prev = document.getElementById('prev'), next = document.getElementById('next');
+    prev.hidden = p < 0; next.hidden = n < 0;
+    if (p >= 0) { document.getElementById('prev-l').textContent = LETTERS[tab][p][0]; prev.setAttribute('aria-label', 'Back to ' + LETTERS[tab][p][0]); }
+    if (n >= 0) { document.getElementById('next-l').textContent = LETTERS[tab][n][0]; next.setAttribute('aria-label', 'Next: ' + LETTERS[tab][n][0]); }
+    prev.onclick = function () { if (p >= 0) location.replace('#/' + tab + '/' + (p + 1)); };
+    next.onclick = function () { if (n >= 0) location.replace('#/' + tab + '/' + (n + 1)); };
+  }
+
+  // ---------- Routing (#/consonants/1 = words page for ಕ) ----------
+  function route() {
+    var m = /^#\/(vowels|consonants)\/(\d+)$/.exec(location.hash);
+    var i = m ? parseInt(m[2], 10) - 1 : -1;
+    if (m && wordsFor(m[1], i)) {
+      if (!state.detail) listScroll = window.scrollY;
+      if (synth) synth.cancel();
+      player.pause();
+      stopPlaying();
+      state.detail = { tab: m[1], i: i };
+      renderDetail(m[1], i);
+      listView.hidden = true;
+      detailView.hidden = false;
+      fitWords();
+      window.scrollTo(0, 0);
+    } else {
+      var wasDetail = state.detail;
+      state.detail = null;
+      detailView.hidden = true;
+      listView.hidden = false;
+      if (wasDetail) {
+        // Come back to the list on the same tab, with the letter just visited open.
+        if (state.tab !== wasDetail.tab) { state.tab = wasDetail.tab; renderList(); }
+        window.scrollTo(0, listScroll);
+        setOpen(wasDetail.i, wasDetail.i);
+        var c = cardAt(wasDetail.i);
+        if (c) {
+          var r = c.getBoundingClientRect();
+          if (r.top < 0 || r.bottom > window.innerHeight) c.scrollIntoView({ block: 'center' });
+          c.querySelector('.strip') && c.querySelector('.strip').classList.remove('wait');
+        }
+      }
+    }
+  }
+
+  document.getElementById('back').onclick = function () {
+    if (state.cameFromList) history.back();
+    else location.replace('#/');
+  };
+  document.getElementById('say').onclick = function () {
+    if (state.detail) playLetter(state.detail.tab, state.detail.i, document.getElementById('say'));
+  };
+  // Remember whether the words page was opened from the list, so "All letters" can go back in history.
+  listEl.addEventListener('click', function (e) { if (e.target.closest('.strip')) state.cameFromList = true; });
+  window.addEventListener('hashchange', function () { route(); if (!state.detail) state.cameFromList = false; });
 
   ['vowels', 'consonants', 'numbers'].forEach(function (t) {
-    document.getElementById('tab-' + t).onclick = function () { if (synth) synth.cancel(); setState({ tab: t }); };
+    document.getElementById('tab-' + t).onclick = function () {
+      if (synth) synth.cancel();
+      player.pause();
+      state.tab = t;
+      renderList();
+    };
   });
-  document.getElementById('voice-kn').onclick = function () { setState({ voice: 'kn' }); };
-  document.getElementById('voice-hi').onclick = function () { setState({ voice: 'hi' }); };
+  document.getElementById('voice-kn').onclick = function () { state.voice = 'kn'; renderVoice(); };
+  document.getElementById('voice-hi').onclick = function () { state.voice = 'hi'; renderVoice(); };
 
-  function checkVoices() {
-    if (!synth) { setState({ hasKn: false }); return; }
-    if (voices().length) setState({ hasKn: !!findVoice('kn') });
-  }
-  if (synth) synth.onvoiceschanged = checkVoices;
-  render();
-  checkVoices();
+  renderList();
+  renderVoice();
+  route();
 })();
 </script>
 </body>
