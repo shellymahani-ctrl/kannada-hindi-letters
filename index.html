@@ -135,6 +135,27 @@
     if (p) p.classList.remove('playing');
   }
 
+  // Recorded clips (Sarvam, voice "Ishita") play first, so every phone sounds the same.
+  // The phone's built-in voice is only a fallback if a clip can't be loaded (e.g. offline).
+  var player = new Audio();
+  player.preload = 'auto';
+
+  function play(index, letter, row) {
+    if (synth) synth.cancel();
+    player.pause();
+    clearPlaying();
+    void row.offsetWidth; // restart the pop animation
+    row.classList.add('playing');
+    var num = String(index + 1).padStart(2, '0');
+    player.src = 'audio/' + state.voice + '/' + state.tab + '-' + num + '.m4a';
+    player.onended = clearPlaying;
+    player.onerror = function () { speak(letter, row); };
+    clearTimeout(timer);
+    timer = setTimeout(clearPlaying, 2500);
+    var p = player.play();
+    if (p && p.catch) p.catch(function (e) { if (e && e.name !== 'AbortError') speak(letter, row); });
+  }
+
   function speak(letter, row) {
     if (!synth) return;
     synth.cancel();
@@ -168,7 +189,7 @@
         '<span class="mid">' + EQUALS + '<b lang="en">' + l[2] + '</b></span>' +
         '<span class="tile" lang="hi">' + l[1] + '</span>' +
         '<span class="spk">' + SPEAKER + '</span>';
-      b.addEventListener('click', function () { speak(l, b); });
+      b.addEventListener('click', function () { play(i, l, b); });
       list.appendChild(b);
     });
     document.getElementById('count').textContent = items.length + NOUN[state.tab] + ' · Great job!';
@@ -177,7 +198,7 @@
     });
     document.getElementById('voice-kn').setAttribute('aria-pressed', state.voice === 'kn');
     document.getElementById('voice-hi').setAttribute('aria-pressed', state.voice === 'hi');
-    document.getElementById('hint').hidden = !(state.voice === 'kn' && state.hasKn === false);
+    document.getElementById('hint').hidden = true; // clips are used now; hint kept only for the offline fallback
   }
 
   function setState(patch) { for (var k in patch) state[k] = patch[k]; render(); }
